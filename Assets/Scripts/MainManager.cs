@@ -12,7 +12,8 @@ public class MainManager : MonoBehaviour
 
     public Text ScoreText;
     public GameObject GameOverText;
-    
+    public Text highScoreText;
+
     private bool m_Started = false;
     private int m_Points;
     
@@ -22,6 +23,11 @@ public class MainManager : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
+        if (MenuManager.Instance != null)
+        {
+                highScoreText.text = $"Best Score : {MenuManager.Instance.highScore.playerName} : {MenuManager.Instance.highScore.score}";
+        }
+
         const float step = 0.6f;
         int perLine = Mathf.FloorToInt(4.0f / step);
         
@@ -72,5 +78,45 @@ public class MainManager : MonoBehaviour
     {
         m_GameOver = true;
         GameOverText.SetActive(true);
+        if (m_Points > MenuManager.Instance.highScore.score)
+        {
+            SaveHighScore();
+
+            MenuManager.Instance.SaveHighScore();
+        }
+        else if (m_Points > MenuManager.Instance.secondScore.score)
+        {
+            MenuManager.Instance.fifthScore = MenuManager.Instance.fourthScore;
+            MenuManager.Instance.fourthScore = MenuManager.Instance.thirdScore;
+            MenuManager.Instance.thirdScore = MenuManager.Instance.secondScore;
+            MenuManager.Instance.secondScore = (MenuManager.Instance.playerName, m_Points);
+        }
+        else if (m_Points > MenuManager.Instance.thirdScore.score)
+        {
+            MenuManager.Instance.fifthScore = MenuManager.Instance.fourthScore;
+            MenuManager.Instance.fourthScore = MenuManager.Instance.thirdScore;
+            MenuManager.Instance.thirdScore = (MenuManager.Instance.playerName, m_Points);
+        }
+        else if (m_Points > MenuManager.Instance.fourthScore.score)
+        {
+            MenuManager.Instance.fifthScore = MenuManager.Instance.fourthScore;
+            MenuManager.Instance.fourthScore = (MenuManager.Instance.playerName, m_Points);
+        }
+        else if (m_Points > MenuManager.Instance.fifthScore.score)
+        {
+            MenuManager.Instance.fifthScore = (MenuManager.Instance.playerName, m_Points);
+        }
+
+        SceneManager.LoadScene(2);
+    }
+
+    public void SaveHighScore()
+    {
+        MenuManager.Instance.fifthScore = MenuManager.Instance.fourthScore;
+        MenuManager.Instance.fourthScore = MenuManager.Instance.thirdScore;
+        MenuManager.Instance.thirdScore = MenuManager.Instance.secondScore;
+        MenuManager.Instance.secondScore = MenuManager.Instance.highScore;
+        MenuManager.Instance.highScore = (MenuManager.Instance.playerName, m_Points);
+
     }
 }
